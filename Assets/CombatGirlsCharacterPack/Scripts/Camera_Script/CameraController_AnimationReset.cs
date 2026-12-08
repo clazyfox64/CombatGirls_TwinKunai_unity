@@ -1,24 +1,27 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace CombatGirlsCharacterPack
 {
     public class CameraController_AnimationReset : MonoBehaviour
     {
-        public Transform target; // Áß½ÉÀ¸·Î ÇÒ °´Ã¼
-        public float distance = 10f; // Ä«¸Ş¶ó¿Í °´Ã¼ »çÀÌÀÇ °Å¸®
-        public float heightOffset = 2f; // Ä«¸Ş¶ó¿Í °´Ã¼ »çÀÌÀÇ ³ôÀÌ
-        public float sensitivity = 5f; // ¸¶¿ì½º °¨µµ
-        public float rotationSpeedMultiplier = 0.2f; // È¸Àü ¼Óµµ Á¶ÀıÀ» À§ÇÑ º¯¼ö
-        public float zoomSpeed = 5f; // ÁÜ ¼Óµµ
-        public float yAdjustmentSpeed = 0.2f; // y °ª Á¶Àı ¼Óµµ
+        public Transform target; // ì¤‘ì‹¬ìœ¼ë¡œ í•  ê°ì²´
+        public float distance = 10f; // ì¹´ë©”ë¼ì™€ ê°ì²´ ì‚¬ì´ì˜ ê±°ë¦¬
+        public float heightOffset = 2f; // ì¹´ë©”ë¼ì™€ ê°ì²´ ì‚¬ì´ì˜ ë†’ì´
+        public float sensitivity = 5f; // ë§ˆìš°ìŠ¤ ê°ë„
+        public float rotationSpeedMultiplier = 0.2f; // íšŒì „ ì†ë„ ì¡°ì ˆì„ ìœ„í•œ ë³€ìˆ˜
+        public float zoomSpeed = 5f; // ì¤Œ ì†ë„
+        public float yAdjustmentSpeed = 0.2f; // y ê°’ ì¡°ì ˆ ì†ë„
 
         private float initialDistance;
         private float initialHeightOffset;
         private Vector3 initialPosition;
         private Quaternion initialRotation;
         private Vector3 initialTargetPosition;
-        private Animator targetAnimator; // Å¸°ÙÀÇ Animator ÄÄÆ÷³ÍÆ®
+        private Animator targetAnimator; // íƒ€ê²Ÿì˜ Animator ì»´í¬ë„ŒíŠ¸
 
         private float currentX = 0f;
         private float currentY = 0f;
@@ -29,19 +32,19 @@ namespace CombatGirlsCharacterPack
 
         private void Start()
         {
-            // ÃÊ±â Ä«¸Ş¶ó °¢µµ ¹× À§Ä¡ ¼³Á¤
+            // ì´ˆê¸° ì¹´ë©”ë¼ ê°ë„ ë° ìœ„ì¹˜ ì„¤ì •
             initialDistance = distance;
             initialHeightOffset = heightOffset;
             initialPosition = transform.position;
             initialRotation = transform.rotation;
             initialTargetPosition = target.position;
 
-            // ÃÊ±â Ä«¸Ş¶ó °¢µµ ¼³Á¤
+            // ì´ˆê¸° ì¹´ë©”ë¼ ê°ë„ ì„¤ì •
             Vector3 angles = transform.eulerAngles;
             currentX = angles.y;
             currentY = angles.x;
 
-            // Å¸°ÙÀÇ Animator ÄÄÆ÷³ÍÆ® °¡Á®¿À±â
+            // íƒ€ê²Ÿì˜ Animator ì»´í¬ë„ŒíŠ¸ ê°€ì ¸ì˜¤ê¸°
             if (target != null)
             {
                 targetAnimator = target.GetComponent<Animator>();
@@ -50,69 +53,71 @@ namespace CombatGirlsCharacterPack
 
         private void Update()
         {
-            // UI ¿ä¼Ò¿ÍÀÇ Ãæµ¹À» È®ÀÎÇÏ°í ¹«½ÃÇÏ±â
-            if (EventSystem.current.IsPointerOverGameObject())
+            // UI ìš”ì†Œì™€ì˜ ì¶©ëŒì„ í™•ì¸í•˜ê³  ë¬´ì‹œí•˜ê¸°
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             {
-                // ¸¶¿ì½º°¡ UI ¿ä¼Ò À§¿¡ ÀÖÀ¸¸é Ä«¸Ş¶ó ÄÁÆ®·Ñ µ¿ÀÛÀ» ¹«½Ã
+                // ë§ˆìš°ìŠ¤ê°€ UI ìš”ì†Œ ìœ„ì— ìˆìœ¼ë©´ ì¹´ë©”ë¼ ì»¨íŠ¸ë¡¤ ë™ì‘ì„ ë¬´ì‹œ
                 //isDragging = false;
                 //isMiddleClickDragging = false;
                 //return;
             }
 
-            // ¸¶¿ì½º ÀÔ·Â ¹Ş±â
-            if (Input.GetMouseButtonDown(0))
+            Vector3 mousePos = GetMousePosition();
+
+            // ë§ˆìš°ìŠ¤ ì…ë ¥ ë°›ê¸°
+            if (GetMouseButtonDown(0))
             {
                 isDragging = true;
-                dragOrigin = Input.mousePosition;
+                dragOrigin = mousePos;
             }
-            else if (Input.GetMouseButtonUp(0))
+            else if (GetMouseButtonUp(0))
             {
                 isDragging = false;
             }
 
-            if (Input.GetMouseButtonDown(2))
+            if (GetMouseButtonDown(2))
             {
                 isMiddleClickDragging = true;
-                middleClickDragOriginY = Input.mousePosition.y;
+                middleClickDragOriginY = mousePos.y;
             }
-            else if (Input.GetMouseButtonUp(2))
+            else if (GetMouseButtonUp(2))
             {
                 isMiddleClickDragging = false;
             }
 
-            // ¸¶¿ì½º µå·¡±×·Î Ä«¸Ş¶ó È¸ÀüÇÏ±â
+            // ë§ˆìš°ìŠ¤ ë“œë˜ê·¸ë¡œ ì¹´ë©”ë¼ íšŒì „í•˜ê¸°
             if (isDragging)
             {
-                Vector3 difference = Input.mousePosition - dragOrigin;
+                Vector3 difference = mousePos - dragOrigin;
                 currentX += difference.x * sensitivity * rotationSpeedMultiplier * Time.deltaTime;
                 currentY -= difference.y * sensitivity * rotationSpeedMultiplier * Time.deltaTime;
 
                 currentY = Mathf.Clamp(currentY, -90f, 90f);
             }
 
-            // ¸¶¿ì½º Áß°£ ¹öÆ° µå·¡±×·Î y °ª Á¶ÀıÇÏ±â
+            // ë§ˆìš°ìŠ¤ ì¤‘ê°„ ë²„íŠ¼ ë“œë˜ê·¸ë¡œ y ê°’ ì¡°ì ˆí•˜ê¸°
             if (isMiddleClickDragging)
             {
-                float yDifference = (Input.mousePosition.y - middleClickDragOriginY) * yAdjustmentSpeed * Time.deltaTime;
-                heightOffset -= yDifference; // heightOffsetÀ» Á¶ÀıÇÏ¿© Ä«¸Ş¶óÀÇ ³ôÀÌ¸¸ º¯°æ
-                middleClickDragOriginY = Input.mousePosition.y; // ¿øÁ¡À» ¾÷µ¥ÀÌÆ®
+                float yDifference = (mousePos.y - middleClickDragOriginY) * yAdjustmentSpeed * Time.deltaTime;
+                heightOffset -= yDifference; // heightOffsetì„ ì¡°ì ˆí•˜ì—¬ ì¹´ë©”ë¼ì˜ ë†’ì´ë§Œ ë³€ê²½
+                middleClickDragOriginY = mousePos.y; // ì›ì ì„ ì—…ë°ì´íŠ¸
             }
 
-            // ÁÜ ÀÎ/¾Æ¿ô Ã³¸®
-            float zoomInput = Input.GetAxis("Mouse ScrollWheel");
+            // ì¤Œ ì¸/ì•„ì›ƒ ì²˜ë¦¬
+            float zoomInput = GetScrollInput();
             if (zoomInput != 0f)
             {
                 distance -= zoomInput * zoomSpeed;
                 distance = Mathf.Clamp(distance, 1f, 100f);
             }
 
-            // ¿ìÅ¬¸¯À¸·Î ¸®¼ÂÇÏ±â
-            if (Input.GetMouseButtonDown(1))
+            // ìš°í´ë¦­ìœ¼ë¡œ ë¦¬ì…‹í•˜ê¸°
+            if (GetMouseButtonDown(1))
             {
                 ResetCamera();
             }
 
-            // Ä«¸Ş¶ó À§Ä¡¿Í È¸Àü ¾÷µ¥ÀÌÆ®
+            // ì¹´ë©”ë¼ ìœ„ì¹˜ì™€ íšŒì „ ì—…ë°ì´íŠ¸
             Quaternion rotation = Quaternion.Euler(currentY, currentX, 0);
             Vector3 offset = new Vector3(0f, heightOffset, 0f);
             transform.position = target.position + offset - rotation * Vector3.forward * distance;
@@ -129,11 +134,65 @@ namespace CombatGirlsCharacterPack
             currentY = initialRotation.eulerAngles.x;
             target.position = initialTargetPosition;
 
-            // Å¸°ÙÀÇ ¾Ö´Ï¸ŞÀÌ¼Ç ¸®¼Â
+            // íƒ€ê²Ÿì˜ ì• ë‹ˆë©”ì´ì…˜ ë¦¬ì…‹
             if (targetAnimator != null)
             {
                 targetAnimator.Play(targetAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash, -1, 0f);
             }
+        }
+
+        private static Vector3 GetMousePosition()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Mouse.current != null ? (Vector3)Mouse.current.position.ReadValue() : Vector3.zero;
+#else
+            return Input.mousePosition;
+#endif
+        }
+
+        private static bool GetMouseButtonDown(int button)
+        {
+#if ENABLE_INPUT_SYSTEM
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+            switch (button)
+            {
+                case 0: return mouse.leftButton.wasPressedThisFrame;
+                case 1: return mouse.rightButton.wasPressedThisFrame;
+                case 2: return mouse.middleButton.wasPressedThisFrame;
+                default: return false;
+            }
+#else
+            return Input.GetMouseButtonDown(button);
+#endif
+        }
+
+        private static bool GetMouseButtonUp(int button)
+        {
+#if ENABLE_INPUT_SYSTEM
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+            switch (button)
+            {
+                case 0: return mouse.leftButton.wasReleasedThisFrame;
+                case 1: return mouse.rightButton.wasReleasedThisFrame;
+                case 2: return mouse.middleButton.wasReleasedThisFrame;
+                default: return false;
+            }
+#else
+            return Input.GetMouseButtonUp(button);
+#endif
+        }
+
+        private static float GetScrollInput()
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (Mouse.current == null) return 0f;
+            float raw = Mouse.current.scroll.ReadValue().y;
+            return Mathf.Abs(raw) >= 10f ? raw / 1200f : raw * 0.1f;
+#else
+            return Input.GetAxis("Mouse ScrollWheel");
+#endif
         }
     }
 }
