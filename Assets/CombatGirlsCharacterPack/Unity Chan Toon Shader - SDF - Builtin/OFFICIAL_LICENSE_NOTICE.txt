@@ -1,0 +1,11 @@
+Official license notice
+
+This folder contains files derived from Unity-Chan Toon Shader / Unity Toon Shader by Unity Technologies.
+
+The original shader files remain governed by their original Unity license terms. Do not remove the original copyright, license, or header notices from the original files.
+
+Relevant official references:
+- Unity-Chan License guidelines: https://unity-chan.com/contents/guideline_en/
+- Unity Companion License: https://unity.com/legal/licenses/unity-companion-license
+
+For the exact license text included with this copy, see the LICENSE.md and README files in this folder.

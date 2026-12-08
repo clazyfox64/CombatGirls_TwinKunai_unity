@@ -1,0 +1,9 @@
+Biperworks SDF modification notice
+
+This is an unofficial SDF-enhanced modification of Unity-Chan Toon Shader / Unity Toon Shader for Unity projects.
+
+SDF-related additions and changes were added for face-shadow control, including SDF shader properties, shader-side SDF shadow logic, and companion SDF control assets/scripts used by the CombatGirls workflow.
+
+This modification is not an official Unity Technologies release and is not affiliated with or endorsed by Unity Technologies.
+
+The original Unity shader files remain under their original license terms. This notice does not replace the official license files. Keep the original license notices together with this modified copy when redistributing it.
