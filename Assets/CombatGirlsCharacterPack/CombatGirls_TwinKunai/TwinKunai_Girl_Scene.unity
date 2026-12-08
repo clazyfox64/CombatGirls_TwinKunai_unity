@@ -1199,8 +1199,26 @@ MonoBehaviour:
     - QUICK SHIFT L
     - TURN_R
     - TURN_L
-    - SP WALK
-    - SP JOG
+    - SP Walk F
+    - SP Walk FL
+    - SP Walk FR
+    - SP Walk B
+    - SP Walk BL
+    - SP Walk BR
+    - SP Walk L45
+    - SP Walk L135
+    - SP Walk R45
+    - SP Walk R135
+    - SP JOG F
+    - SP JOG FL
+    - SP JOG FR
+    - SP JOG B
+    - SP JOG BL
+    - SP JOG BR
+    - SP JOG L45
+    - SP JOG L135
+    - SP JOG R45
+    - SP JOG R135
     offObjects: []
     offObjectsAnimationList: []
   - groupName: EMOTION
